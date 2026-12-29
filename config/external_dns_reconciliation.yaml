@@ -16,17 +16,17 @@ metadata:
     unresolved: Audience, ownership, activity, or endpoint is not sufficiently verified; do not migrate or activate.
     retired: Retired address or service; do not republish without approval.
   counts:
-    forward_a_records: 25
-    unique_forward_addresses: 12
+    forward_a_records: 32
+    unique_forward_addresses: 14
     cname_records: 19
     mx_records: 3
     ptr_records: 6
-    reconciled_public_addresses: 20
+    reconciled_public_addresses: 22
 
 zone_serials:
-  aero.com.ar: 2026101402
-  intelisis.com.ar: 2026110302
-  polodesalud.com.ar: 2026101501
+  aero.com.ar: 2026111300
+  intelisis.com.ar: 2026112706
+  polodesalud.com.ar: 2026111403
   100.121.138.in-addr.arpa: 1503626322
   101.121.138.in-addr.arpa: 2026101501
   102.121.138.in-addr.arpa: 1513198929
@@ -344,6 +344,42 @@ services:
       - The operator directed removal of the Projects hostname from all managed DNS views on October 16; authoritative A/PTR removal and replication are verified.
       - The guest remains deprecated and powered off. Router assignment and broad destination NAT were not changed as part of this DNS-scoped action.
 
+  - public_address: 138.121.101.1
+    dns_a_names:
+      - ns3.aero.com.ar
+      - ns3.intelisis.com.ar
+      - ns3.polodesalud.com.ar
+    ptr_name: null
+    observed_site: tic
+    router_assignment: CORE-ROUTER-TIC loopback /32
+    nat_summary: TCP and UDP port 53 to 192.168.27.100; destination-NAT rules *37/*38 and forward accepts *38/*39
+    role: secondary_authoritative_dns
+    access_class: public_native_protocol
+    high_port_migration_eligible: false
+    disposition: dedicated_exception
+    migration_eligible: false
+    blockers:
+      - Native TCP and UDP 53 are active; Internal recursion ACLs and existing client resolver lists remain unchanged.
+      - Public UDP and TCP were verified from the development workstation; Google independently reported upstream answers from this address, without specifying transport.
+
+  - public_address: 45.238.8.1
+    dns_a_names:
+      - ns4.aero.com.ar
+      - ns4.intelisis.com.ar
+      - ns4.polodesalud.com.ar
+    ptr_name: null
+    observed_site: cordoba
+    router_assignment: CORE-ROUTER-CORDOBA loopback /32
+    nat_summary: TCP and UDP port 53 to 192.168.24.100; destination-NAT rules *6D/*6E and forward accepts *34/*35
+    role: secondary_authoritative_dns
+    access_class: public_native_protocol
+    high_port_migration_eligible: false
+    disposition: dedicated_exception
+    migration_eligible: false
+    blockers:
+      - Native TCP and UDP 53 are active; Internal recursion ACLs and existing client resolver lists remain unchanged.
+      - Public UDP and TCP were verified from the development workstation; Google independently reported upstream answers from this address, without specifying transport.
+
   - public_address: 45.238.8.15
     dns_a_names:
       - cordoba.intelisis.com.ar
@@ -400,6 +436,10 @@ aliases:
       backup_directory: /root/dns-cleanup-20261014T1722Z
 
 additional_findings:
+  - "November 27, 2026 CTMS Centro pilot DNS: Internal A ctms.intelisis.com.ar is 10.8.0.11 and External A is 138.121.102.15, TTL 300. External serial 2026112706 was verified on primary CT25100 and secondaries CT26100, CT27100, and CT24100. The exact-owner TXT grant for _acme-challenge.ctms.intelisis.com.ar. and its temporary key were removed after production certificate issuance; 1.1.1.1 returned NXDOMAIN for the challenge owner. This is a scoped endpoint update; aggregate inventory counts were not recalculated, and independent Internet-origin HTTPS reachability remains unverified."
+  - "November 14 owner-approved CTMS private-use publication: ctms.polodesalud.com.ar CNAMEs to centro.intelisis.com.ar in both views (Internal target 10.8.0.11, External 138.121.102.15), using HTTPS client port 20652. Post-renewal SOA serials agree on all four authorities: Internal 2026111400 and External 2026111403. Centro NAT *63/*64 maps 20652 to Development VM26065 at 192.168.26.65:443; exact dstnat forward accept *29 preserves earlier blacklist rules. Dedicated nginx static serving requires password authentication; production TLS, scoped DNS-01 issuance and renewal dry run with deploy hook passed. Canonical before/after comparison preserved all non-CTMS resource records except intended SOA serial changes. No public Vite mapping, HTTP20651 change or SSH20653 change. Cloudflare/Google returned the External target; authenticated and wrong-password tests passed via the public router address from development and an owned Cordoba node, not an independent Internet origin. Existing declared aggregate inventory gaps remain separate."
+  - "November 13 four-site public DNS expansion: ns3 under each public domain is 138.121.101.1 (TIC CT27100); ns4 is 45.238.8.1 (Cordoba CT24100). All three child NS sets contain ns1 through ns4 at External serial 2026111300 on all four authorities. Existing Internal records and resolver lists are unchanged. The operator reports submitting Polodesalud ns3/ns4 at NIC Argentina; subsequent direct queries to all five com.ar parent authorities and a fresh dig +trace still showed only ns1/ns2 and parent glue. Cloudflare/Google recursive NS answers showed the child four-name set but do not establish updated parent delegation. Recheck NIC/parent propagation. Signed full-zone transfers matched all seven External zones on the new secondaries. Google independently reported upstream replies from both new public addresses; public TCP/UDP answers, recursion refusal, Internal-name isolation and AXFR refusal were checked from the development workstation."
+  - "November 13 limited ledger comparison: the declared forward-A inventory now contains 32 names after adding the six ns3/ns4 records, while live signed AXFR contains 34. Existing public occ.intelisis.com.ar and olt-mgr.intelisis.com.ar are absent from this ledger, and development.intelisis.com.ar currently points to Centro 138.121.102.15 rather than the ledger's TIC address. These pre-existing unrelated reconciliation gaps were not changed by the DNS-authority expansion; metadata forward_a_records describes declared ledger entries, not a new complete live audit."
   - "November 7, 2026 supersedes the earlier Network Manager snapshots: existing TIC CT 27030 now uses netmgr-tic.intelisis.com.ar, Internal A 10.8.0.61, with HTTPS 20302 and SSH 20303 internal-only. The generic netmgr.intelisis.com.ar was removed from both views; netmgr-tic has no External A. Both authorities agree (Internal SOA 2026110704, External SOA 2026110701). Production TLS issuance and renewal dry run passed; old generic-name ACME grants and certificate lineage were retired. Use site-qualified netmgr names; no additional instances were provisioned."
   - "November 3 owner-approved TIC S3 publication and 15:09 UTC correction: External s3-tic A 138.121.101.15 TTL 300, serial 2026110301 verified via Cloudflare/Google. Internal s3-tic now resolves to router 10.8.0.61 TTL 300, Internal serial 2026110301 verified on both authorities; s3 remains its Internal-only CNAME. Ten paired NAT rules on 10.8.0.61/138.121.101.15 map TCP 20282-20286 to guest 443/22/9443/9444/9445; five forward accepts allow temporarily unrestricted sources by explicit approval. One owner-approved native compatibility NAT forwards TCP 22,443,9443-9446 unchanged only on internal router 10.8.0.61, with an additional review-UI forward accept before the TLS-host drop. Normal-DNS high-port GUI authentication returned 200; native HTTPS/SSH compatibility passed, and a fresh Cordoba replication SSH tunnel retained pinned host-key verification and returned Filer HEAD 200 without restarting production services. No public review/native-port NAT was added. Public client-path acceptance remains open after earlier timeouts including unrelated TIC services. Writer/mirror roles and replication configuration were not changed."
   - Operator-approved Media Concentrator publication October 22, 2026: media-relay.intelisis.com.ar now resolves to Internal A 10.8.0.51 and External A 45.238.8.15. CORE-ROUTER-CORDOBA now forwards TCP 21102 to 192.168.15.110:8080 and TCP 21103 to 192.168.15.110:22 on both the public and internal router addresses, using connection-mark-scoped forward accept rules and guard drops so direct 8080/22 forwarding remains blocked unless reached through the approved high ports. HTTPS on 21102 presents the production Let's Encrypt certificate for media-relay.intelisis.com.ar, and SSH on 21103 is key-only with password authentication disabled.
@@ -410,7 +450,7 @@ additional_findings:
   - October 14 CORE/PVE audit and approved cleanup: PMS A records were removed from both polodesalud.com.ar views and its External PTR was removed; PBX External A was removed while its Internal A remains 192.168.26.6. Both changes were validated and replicated to the secondary DNS authority.
   - October 14 router cleanup: 138.121.101.4/32 was removed from the Lujan loopback; its dynamic host route disappeared locally and from TIC, Centro, and Cordoba. No NAT for this address or the deleted Database guest remains on the four CORE routers.
   - October 14 operator disposition: the polodesalud.com.ar A record at 138.121.101.242, www CNAME, and active route through Lujan PPPoE-in session backbone-16 via 192.168.102.194 are correct and are to remain unchanged.
-  - The External mailcow-pilot.intelisis.com.ar A record and the 138.121.100.8 PTR are absent. However, the current Internal-view AXFR contains mailcow-pilot.intelisis.com.ar A 192.168.25.40, pilot.intelisis.com.ar MX to that host, and autoconfig.pilot/autodiscover.pilot CNAMEs to it. The Internal view still publishes legacy pilot-mail identities to the production Mailcow address; retain them pending dependency and owner review rather than treating the pilot hostname as retired in both views.
+  - "November 26, 2026 pilot retirement: all seven pilot-related RRsets were removed from the intelisis.com.ar Internal zone, SOA serial 2026112601 was verified on the primary and three secondaries, and pilot mail names return authoritative NXDOMAIN. Owner-managed External DNS was not changed. The Pro3D zone was already absent from project-managed BIND authorities; no external provider changes were made."
   - polodesalud.com.ar remains A 138.121.101.242 in both views and www.polodesalud.com.ar remains a CNAME to the apex. Its MX points to mail.intelisis.com.ar. The operator confirmed the existing route through Lujan PPPoE-in backbone-16 is correct; no further Polo change is required.
   - pms.polodesalud.com.ar returns NXDOMAIN in both views and has no External PTR following the approved retirement. pbx.aero.com.ar remains A 192.168.26.6 in Internal and is absent from External; no PBX destination NAT exists on the four audited CORE routers.
   - mantis.intelisis.com.ar is a CNAME to tic.intelisis.com.ar in both DNS views; its External target resolves to 138.121.101.15 and its Internal target resolves to 10.8.0.61. TIC forwards ports 20502/20503 to CT 27050; no Mantis forwarding was found on Lujan.

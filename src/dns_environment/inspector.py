@@ -27,6 +27,22 @@ AUTHORITATIVE_SERVERS = [
         "site": "Centro (CT 26100)",
     },
     {
+        "id": "ns3-internal",
+        "name": "ns3.intelisis.com.ar",
+        "ip": "192.168.27.100",
+        "view": "Internal",
+        "role": "secondary",
+        "site": "TIC (CT 27100)",
+    },
+    {
+        "id": "ns4-internal",
+        "name": "ns4.intelisis.com.ar",
+        "ip": "192.168.24.100",
+        "view": "Internal",
+        "role": "secondary",
+        "site": "Cordoba (CT 24100)",
+    },
+    {
         "id": "ns1-external",
         "name": "ns1.intelisis.com.ar",
         "ip": "138.121.100.1",
@@ -41,6 +57,22 @@ AUTHORITATIVE_SERVERS = [
         "view": "External",
         "role": "secondary",
         "site": "Centro (Public)",
+    },
+    {
+        "id": "ns3-external",
+        "name": "ns3.intelisis.com.ar",
+        "ip": "138.121.101.1",
+        "view": "External",
+        "role": "secondary",
+        "site": "TIC (Public)",
+    },
+    {
+        "id": "ns4-external",
+        "name": "ns4.intelisis.com.ar",
+        "ip": "45.238.8.1",
+        "view": "External",
+        "role": "secondary",
+        "site": "Cordoba (Public)",
     },
 ]
 

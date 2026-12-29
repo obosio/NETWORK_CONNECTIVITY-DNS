@@ -24,15 +24,31 @@ class ReconciliationValidationTests(unittest.TestCase):
 
     def test_repository_reconciliation_is_valid(self) -> None:
         counts = validate_reconciliation(self.doc)
-        self.assertEqual(counts["services"], 20)
-        self.assertEqual(counts["forward_addresses"], 12)
-        self.assertEqual(counts["dedicated_exception"], 13)
+        self.assertEqual(counts["services"], 22)
+        self.assertEqual(counts["forward_addresses"], 14)
+        self.assertEqual(counts["dedicated_exception"], 15)
         self.assertEqual(counts.get("migration_candidate", 0), 0)
         self.assertEqual(counts.get("owner_decision_required", 0), 0)
         self.assertEqual(counts.get("preserve_pending_dedicated_cutover", 0), 0)
         self.assertEqual(counts["active_shared_endpoint"], 2)
         self.assertEqual(counts["retirement_pending"], 2)
         self.assertEqual(counts["retired"], 3)
+
+    def test_new_public_dns_secondaries_keep_native_ports(self) -> None:
+        services = {s["public_address"]: s for s in self.raw_doc["services"]}
+        for number, address, site in (
+            (3, "138.121.101.1", "tic"),
+            (4, "45.238.8.1", "cordoba"),
+        ):
+            service = services[address]
+            self.assertEqual(service["observed_site"], site)
+            self.assertEqual(service["access_class"], "public_native_protocol")
+            self.assertFalse(service["high_port_migration_eligible"])
+            self.assertEqual(
+                set(service["dns_a_names"]),
+                {f"ns{number}.{domain}" for domain in ("aero.com.ar", "intelisis.com.ar", "polodesalud.com.ar")},
+            )
+            self.assertIn("TCP and UDP port 53", service["nat_summary"])
 
     def test_development_cutover_retires_old_external_endpoint(self) -> None:
         reconciliation = self.doc["reconciliation"]

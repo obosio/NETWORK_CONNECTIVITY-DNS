@@ -6,6 +6,22 @@ Firewall terminology: references in this document to an “external firewall”
 mean the `/ip firewall filter` section on the applicable CORE RouterOS router.
 There is no separate external firewall appliance.
 
+## PBX sender identity, Internal only (December 12, 2026)
+
+The operator authorized the existing PBX VM26006 sender name's Internal A
+record to its currently assigned address. On primary CT25100 the static
+Internal zone was backed up, the single record and a newer serial were
+validated, and that zone was reloaded. All four Internal authorities returned
+the expected address with matching serials. The protected pre-change copy is
+`/root/mail-pbx-d245-20261212T013611Z/internal-zone.before` on CT25100.
+External DNS was not changed.
+
+MAIL's resolver still returned NXDOMAIN during bounded verification, so
+replication does not establish MAIL resolution or delivery. If rollback is
+authorized, remove only this record under a newer serial, validate and reload
+the Internal zone, and verify replication; do not restore the old whole zone
+over later changes. See the MAIL rejection-notification operation record.
+
 ## TIC S3 publication (November 3, 2026)
 
 The operator approved External A `s3-tic.intelisis.com.ar` ->

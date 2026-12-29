@@ -20,15 +20,24 @@ from dns_environment.inspector import (
 
 class InspectorUnitTests(unittest.TestCase):
     def test_authoritative_servers_definition(self) -> None:
-        self.assertEqual(len(AUTHORITATIVE_SERVERS), 4)
+        self.assertEqual(len(AUTHORITATIVE_SERVERS), 8)
         server_ids = [s["id"] for s in AUTHORITATIVE_SERVERS]
         self.assertIn("ns1-internal", server_ids)
         self.assertIn("ns2-internal", server_ids)
         self.assertIn("ns1-external", server_ids)
         self.assertIn("ns2-external", server_ids)
+        self.assertEqual(len(set(server_ids)), 8)
+        for number, internal, external in (
+            (3, "192.168.27.100", "138.121.101.1"),
+            (4, "192.168.24.100", "45.238.8.1"),
+        ):
+            for view, address in (("internal", internal), ("external", external)):
+                server = next(s for s in AUTHORITATIVE_SERVERS if s["id"] == f"ns{number}-{view}")
+                self.assertEqual(server["ip"], address)
+                self.assertEqual(server["role"], "secondary")
         self.assertEqual(
             [server["id"] for server in EXTERNAL_AUTHORITATIVE_SERVERS],
-            ["ns1-external", "ns2-external"],
+            ["ns1-external", "ns2-external", "ns3-external", "ns4-external"],
         )
 
     def test_forward_zones_definition(self) -> None:

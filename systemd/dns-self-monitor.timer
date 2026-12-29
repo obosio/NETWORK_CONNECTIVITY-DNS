@@ -1,0 +1,11 @@
+[Unit]
+Description=Run DNS self-monitor every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Unit=dns-self-monitor.service
+
+[Install]
+WantedBy=timers.target

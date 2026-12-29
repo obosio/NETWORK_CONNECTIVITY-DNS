@@ -1,0 +1,13 @@
+[Unit]
+Description=DNS server self-monitor
+After=network-online.target named.service postfix.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/dns-self-monitor/self_monitor.py
+UMask=0077
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dns-self-monitor /var/spool/postfix/maildrop
